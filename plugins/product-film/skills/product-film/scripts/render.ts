@@ -53,7 +53,8 @@ const h264 = ["-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "y
 
 // 4. A muted loop for the page, one with the music, a WebM, the poster.
 run(ffmpeg, ["-v", "error", "-y", "-i", blurred, ...h264, "-an", join(out, `${name}-1080p60.mp4`)]);
-run(ffmpeg, ["-v", "error", "-y", "-i", blurred, "-i", audio, ...h264, "-c:a", "aac", "-b:a", "256k", "-shortest", join(out, `${name}-1080p60-audio.mp4`)]);
+//    The version with music reuses the muted file's picture: same settings, so there is no need to encode it twice.
+run(ffmpeg, ["-v", "error", "-y", "-i", join(out, `${name}-1080p60.mp4`), "-i", audio, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", join(out, `${name}-1080p60-audio.mp4`)]);
 run(ffmpeg, ["-v", "error", "-y", "-i", blurred, "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "32", "-row-mt", "1", "-pix_fmt", "yuv420p", "-an", join(out, `${name}-1080p60.webm`)]);
 run(ffmpeg, ["-v", "error", "-y", "-ss", String(posterSeconds), "-i", blurred, "-frames:v", "1", "-q:v", "2", join(out, "poster.jpg")]);
 
